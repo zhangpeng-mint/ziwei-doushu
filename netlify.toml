@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_PUBLIC_SITE_URL = "https://ziwei-doushu-hft1.netlify.app"
+
+# Netlify automatically applies its Next.js adapter. Keep SSR enabled.

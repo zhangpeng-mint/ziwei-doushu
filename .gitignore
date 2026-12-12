@@ -1,9 +1,18 @@
 node_modules/
 .next/
 .vercel/
+.netlify/
 .env*
 !.env.example
 dist/
 *.tsbuildinfo
 .DS_Store
 node_modules
+
+# Optional release datasets (not needed by the web app)
+datasets/
+year-*.jsonl
+year-*.jsonl.zst
+ziwei-interp-v4-all.tar
+*.pem
+*.key
