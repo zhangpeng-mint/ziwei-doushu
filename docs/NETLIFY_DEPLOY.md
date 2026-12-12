@@ -4,19 +4,21 @@
 
 - 部署目标：Netlify Free，替代尚未完成的 Vercel 方案。
 - Netlify 项目：https://app.netlify.com/projects/ziwei-doushu-hft1
-- 已分配 URL：https://ziwei-doushu-hft1.netlify.app （当前 Private，仅本人可见，尚未完成公网验收）。
-- 用户已导入个人 Fork 的 main，Netlify 页面显示构建成功且后续 main Push 自动更新；本地部署修改尚未上传，最终生产分支配置待完成。
+- 公网 URL：https://ziwei-doushu-hft1.netlify.app （Production 为 Public，Deploy Preview 保持 Private）。
+- Netlify 已绑定个人 Fork，生产分支已切换至 codex/netlify-deploy。
 - GitHub：已创建公开 Fork `https://github.com/zhangpeng-mint/ziwei-doushu`；origin 指向个人 Fork，upstream 指向原作者。
 - 生产分支为 `codex/netlify-deploy`，基于已验证的本地版本。Fork 的 main 保留上游最新内容，不强制覆盖。
-- GitHub Push 自动部署：尚未配置。
+- GitHub Push 自动部署：已验证。提交 98c16ff 自动触发生产构建，控制台显示 Live。
 - 已在网页确认 Netlify workspace `peng-zhang-cge0msy` 为 Free（300 credits），当前用户为 owner，GitHub 登录连接已成功。
-- GitHub 个人仓库授权已生效，远程部署分支已创建；本地部署修改正在上传，公网验收待完成。
+- GitHub 个人仓库授权已生效，部署修改已上传。main 保持不变，没有向原作者推送。
 - 已通过本地 TypeScript 检查及 Next.js 16.3.8 生产构建；生成 37 个静态页面，并保留 `/library/search` 动态 SSR。
 - 原有 10 组回归测试、桌面及 390px 手机排盘检查已在前一部署准备阶段通过。本次未修改业务逻辑。
 - Netlify CLI 27.29.0 已安装到 `/private/tmp/ziwei-netlify-tools`；`netlify status` 确认为未登录。
 - `netlify build --offline` 成功：使用 Next.js Runtime 5.16.11，完成页面构建及 `___netlify-server-handler` 服务端函数打包。
-- 公网验收尚未完成；本地适配器构建通过不代表已上线。
-- CLI 授权请求暂未取得链接；本机访问 `api.netlify.com:443` 出现 TLS 连接错误（`SSL_ERROR_SYSCALL`），网页登录页可打开。下一步先由本人登录网页，再尝试网页部署或复查 CLI 网络。
+- 公网验收：未携带登录 Cookie 的 HTTPS 请求检查首页、排盘、合盘、知识库、古籍库、动态搜索、隐私、条款、robots、sitemap 共 10 个路径，全部 HTTP 200；首页提取的 10 个 Next.js JS/CSS 资源全部 HTTP 200。canonical 已指向实际生产域名。
+- 浏览器输入测试出生信息 1990-06-15 08:00、男，成功生成十二宫与星曜；390×844 视口无横向溢出。
+- 已知限制：首次加载首页及排盘页记录 React #418 hydration 警告，页面自动恢复，排盘交互可用。已检查主题初始化与服务端 HTML，并重新打开页面复核；尚未确定根因，不宣称控制台零错误。未逐项测试所有出生组合和所有交互。
+- 本机命令行访问 api.netlify.com / github.com 有 TLS 连接错误，网页及 GitHub connector 可用。本次通过 GitHub connector 提交与网页配置完成部署，无需 CLI 登录。普通 git push 仍需要本机 GitHub 网络正常；这不影响 Netlify 自动构建。
 
 ## 部署设置
 
@@ -32,7 +34,7 @@ Netlify 自动识别 Next.js 并安装 OpenNext 适配器，无需静态导出�
 
 首次创建项目时核对个人 workspace 为 **Free**，不选择试用、升级、充值或付费附加服务。可先通过 CLI 做草稿部署，再连接个人 Fork 完成自动部署。域名使用 Netlify 免费提供的 `https://<项目名>.netlify.app`。
 
-站点创建后，在环境变量中配置 `NEXT_PUBLIC_SITE_URL` 为实际 HTTPS 生产 URL，再构建。否则 canonical / sitemap / 分享卡仍会使用 localhost。无需 AI Key、数据库、Redis 或大型 Release 数据集。
+`netlify.toml` 已将 `NEXT_PUBLIC_SITE_URL` 配置为实际 HTTPS 生产 URL。修改域名后需同步修改并重新构建，否则 canonical / sitemap / 分享卡会使用旧域名。无需 AI Key、数据库、Redis 或大型 Release 数据集。
 
 原仓库缺少 `/api/interpret` 和 `/api/heming`，AI 解读不可用属于原版边界；排盘不依赖它们。Vercel Analytics / Speed Insights 为原有可选组件，不在 Netlify 开通对应服务，采集请求可能不可用，不影响排盘。
 
@@ -59,7 +61,7 @@ git commit -m "描述更新"
 git push origin codex/netlify-deploy
 ```
 
-Netlify 项目连接个人 Fork 后，codex/netlify-deploy 的 Push 应触发生产构建。验证方式：在 Deploys 中核对 commit SHA 与 GitHub 最新提交一致、状态 Published，并访问生产 URL。仅 CLI 部署成功不代表自动部署已配置。
+Netlify 项目已连接个人 Fork，codex/netlify-deploy 的 Push 会触发生产构建。查看 Manage → Build and deploy → Deploys，核对 commit SHA 与 GitHub 最新提交一致、状态 Live，并访问生产 URL。仅 CLI 部署成功不代表自动部署已配置。
 
 `.netlify/` 已加入 `.gitignore`。`.env*`、`.next/`、`node_modules/`、`.vercel/` 及大型数据集仍被忽略。不要在文档、Git 或聊天中记录登录 Token。
 
