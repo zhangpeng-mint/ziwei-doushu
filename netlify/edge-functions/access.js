@@ -1,4 +1,4 @@
-// Require HTTPS Basic authentication before serving pages or static assets.
+// Mobile access is public. Device hints are not proof of identity.
 export const config = {
   path: "/*",
   onError: "fail",
@@ -20,7 +20,22 @@ async function digest(value) {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
 }
 
+async function serve(request, context) {
+  const clean = new Request(request);
+  clean.headers.delete("authorization");
+  const response = await context.next(clean);
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
 export default async function access(request, context) {
+  const agent = request.headers.get("user-agent") || "";
+  if (request.headers.get("sec-ch-ua-mobile") === "?1" ||
+      /\b(Android|iPhone|iPad|iPod|Mobile|Tablet)\b/i.test(agent)) {
+    return serve(request, context);
+  }
+
   const password = Netlify.env.get("SITE_PASSWORD");
   if (!password || password.length < 16) {
     return new Response("网站暂未开放。", { status: 503, headers });
@@ -41,14 +56,7 @@ export default async function access(request, context) {
       ]);
       let difference = 0;
       for (let i = 0; i < expected.length; i++) difference |= actual[i] ^ expected[i];
-      if (difference === 0) {
-        const clean = new Request(request);
-        clean.headers.delete("authorization");
-        const response = await context.next(clean);
-        response.headers.set("Cache-Control", "private, no-store");
-        response.headers.set("X-Robots-Tag", "noindex, nofollow");
-        return response;
-      }
+      if (difference === 0) return serve(request, context);
     }
   }
   return new Response("请使用共享账号和密码登录。", {
