@@ -1,5 +1,13 @@
 # Netlify Free 部署与维护
 
+## 亲友访问保护
+
+部署含 `netlify/edge-functions/access.js` 的版本前，在 Netlify 项目的 Keys and secrets 中添加 `SITE_PASSWORD`，确保生产环境的 Functions 能读取它。使用密码管理器生成至少 16 位的独立随机密码，不要使用 Netlify 账号密码，不要写进 Git。变更密码后重新部署。
+
+上线后，使用 HTTPS 打开网站，在浏览器登录框填写共享账号 `ziwei` 和上述密码。浏览器可能记住登录状态，共用设备建议使用无痕窗口并在用完后关闭。更换共享密码会影响所有人。变量缺失或不足 16 位时返回 503，未登录返回 401。直接运行 `npm run dev` 不经过 Netlify 访问保护。
+
+全站规则按域名和 IP 每 60 秒限制 120 次请求，包括页面和静态资源。多人共用同一网络会共享额度。超限时平台可返回 429，生效有延迟。上线后检查部署日志的 Post processing 是否识别限流规则，并用未登录浏览器检查首页和排盘页。此设置不能保证抵御分布式攻击或避免额度消耗。参见 [Netlify 限流文档](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/)。
+
 ## 当前状态（2026-12-13）
 
 - 部署目标：Netlify Free，替代尚未完成的 Vercel 方案。
